@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>季風商路：南亞貿易大冒險</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<!-- React & ReactDOM CDN -->
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<!-- Babel Standalone CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js" crossorigin></script>
+<style>
+:root{--bg:#efe0bb;--card:#f9f0d8;--ink:#2b2118;--muted:#6b5a43;--sea:#17406b;--sea-ink:#f9f0d8;--edge:#b99a5b;--good:#2f6b3a;--bad:#9c2f23;--gold:#9a6b00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111d27;--card:#1b2d3b;--ink:#efe3c8;--muted:#b3a587;--sea:#7fb2e0;--sea-ink:#0f1c26;--edge:#566b7a;--good:#6cc27c;--bad:#f08577;--gold:#e5b94a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111d27;--card:#1b2d3b;--ink:#efe3c8;--muted:#b3a587;--sea:#7fb2e0;--sea-ink:#0f1c26;--edge:#566b7a;--good:#6cc27c;--bad:#f08577;--gold:#e5b94a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:18px;line-height:1.75;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Cpath d='M0 40q20-14 40 0t40 0t40 0t40 0' fill='none' stroke='%23788ca0' stroke-opacity='.16' stroke-width='2'/%3E%3Ccircle cx='80' cy='12' r='2' fill='%23b99a5b' fill-opacity='.25'/%3E%3C/svg%3E")}
+h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:10px}
+.muted{color:var(--muted)}.sea{color:var(--sea)}.good{color:var(--good)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+.btn{background:var(--sea);color:var(--sea-ink);font-weight:700;border-radius:8px;padding:12px 28px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.opt{display:block;width:100%;text-align:left;padding:16px 18px;cursor:pointer}
+.opt:hover{border-color:var(--sea)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:2px solid var(--edge);padding-top:env(safe-area-inset-top,0px)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .4s 2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState, useMemo} = React;
+
+/* 內建輕量 SVG 圖示元件（取代外部 lucide-react UMD 避免載入失敗） */
+const ICONS = {
+  Compass: <><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></>,
+  Ship: <><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></>,
+  Anchor: <><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></>,
+  Coins: <><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></>,
+  Sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></>,
+  Snowflake: <><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></>,
+  Trophy: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></>,
+  ScrollText: <><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></>,
+  RotateCcw: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></>,
+  CheckCircle2: <><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>,
+  MinusCircle: <><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></>,
+  XCircle: <><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></>,
+  ArrowRight: <><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>
+};
+
+const Ic = ({n, size = 24, className = ""}) => {
+  const path = ICONS[n];
+  if (!path) return null;
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+      className={className} aria-hidden="true">
+      {path}
+    </svg>
+  );
+};
+
+const fmt = n => `NT$ ${n} 萬`;
+const fd = n => (n >= 0 ? "+" : "−") + Math.abs(n) + " 萬";
+const shuf = a => {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+
+const MON = {
+  sum: {
+    se: "夏季（6–9 月）", name: "西南季風", dir: "吹向東北", to: "東北", deg: -45, rain: "天空陰沉、降雨頻繁",
+    why: "夏季亞洲內陸受熱成為低壓，印度洋海面氣壓較高，空氣從海洋吹向陸地，形成西南季風，並帶來大量水氣"
+  },
+  win: {
+    se: "冬季（11–2 月）", name: "東北季風", dir: "吹向西南", to: "西南", deg: 135, rain: "天氣乾爽、少雨",
+    why: "冬季亞洲內陸強烈降溫成為高壓，空氣從陸地吹向海洋，形成乾燥的東北季風"
+  }
+};
+const OPP = {sum: "win", win: "sum"};
+
+const ROLES = [
+  {
+    id: "a", name: "阿拉伯商人", icon: "Compass", from: "阿拉伯海西側的亞丁港", cargo: "香料、阿拉伯馬", gold: 600, hull: 100, m: "sum",
+    skill: "香料行家：在卡利卡特收購黑胡椒時額外獲利 200 萬。資金最少。",
+    bonus: {q: 5, gold: 200, note: "阿拉伯商人熟悉香料品質，壓低收購價"}
+  },
+  {
+    id: "c", name: "中國商人", icon: "Ship", from: "麻六甲海峽（孟加拉灣東側）", cargo: "絲綢、瓷器", gold: 800, hull: 100, m: "win",
+    skill: "紡織內行：在蘇拉特收購棉花時額外獲利 200 萬。",
+    bonus: {q: 8, gold: 200, note: "中國商人熟悉紡織原料，挑到更好的棉花"}
+  },
+  {
+    id: "w", name: "西方商人", icon: "Anchor", from: "繞過好望角後的東非外海", cargo: "白銀、毛織品", gold: 1000, hull: 70, m: "sum",
+    skill: "白銀雄厚：與王公談關稅時額外獲利 200 萬。但長途航行讓船況只剩 70%。",
+    bonus: {q: 9, gold: 200, note: "白銀讓王公更願意給折扣"}
+  }
+];
+
+const cur = r => MON[r.m];
+const opp = r => MON[OPP[r.m]];
+
+const QS = [
+  {id:1,tag:"順風啟航",season:r=>r.m,art:r=>["sail_"+r.m,cur(r).deg],
+    scene:r=>`你的船隊停在${r.from}，貨艙裝著${r.cargo}。現在是${cur(r).se}，印度洋上盛行${cur(r).name}（${cur(r).dir}）。你要怎麼出發？`,
+    opts:r=>[
+      {t:`順著${cur(r).name}立刻啟航，前往印度西岸`,r:"good",gold:0,hull:0,why:`${cur(r).why}。順風時船速快、帆具受力小，所以耐久度沒有損耗。`},
+      {t:"不想錯過行情，頂著逆風強行出發",r:"bad",gold:-150,hull:-35,why:`${opp(r).name}與你的航向相反。頂風只能走之字形，帆與桅桿長時間吃重，耐久度大減，還多耗了糧食與水手薪資。`},
+      {t:"先在港口整修船隻，等下一個季節再說",r:"ok",gold:-100,hull:5,why:"整修讓船況略好，但等待要付倉儲與薪資，也錯過這一季順風。安全，卻不是最有效率。"}]},
+  {id:2,tag:"判斷風向",season:r=>r.m,art:r=>["sail_"+r.m,cur(r).deg],
+    scene:r=>`航行途中，旗幟與浪頭都朝${cur(r).to}傾斜，連日${cur(r).rain}。船員吵著要調頭，也有人說乾脆停船。`,
+    opts:r=>[
+      {t:`這是${cur(r).name}，維持航向順風前進`,r:"good",gold:0,hull:0,why:`旗幟朝${cur(r).to}、${cur(r).rain}，正是${cur(r).name}的特徵。${cur(r).why}，順著它走最省力。`},
+      {t:`這一定是${opp(r).name}，立刻調頭折返`,r:"bad",gold:-100,hull:-25,why:"你誤判了風向。調頭等於自己跑進逆風，浪高難行，耐久度下降，白走的路也花了錢。"},
+      {t:"拋錨原地等風停",r:"ok",gold:-80,hull:0,why:"季風是整季穩定的盛行風，不會很快停。原地空等只是浪費天數與薪資，船倒是沒受損。"}]},
+  {id:3,tag:"熱帶氣旋",season:()=>"win",art:()=>["cyclone",0],
+    scene:()=>"你沿孟加拉灣沿岸補給時，海面湧浪驟增、天色轉暗，氣旋即將逼近（10–11 月是氣旋活躍期）。你的船正在低窪的恆河三角洲外海。",
+    opts:()=>[
+      {t:"駛進有高地遮蔽的深水港，收帆避風",r:"good",gold:-50,hull:0,why:"孟加拉灣呈漏斗狀，氣旋與風暴潮會被往北灌進低窪三角洲。找有地形遮蔽的深水港，風浪較小，只需付港口費。"},
+      {t:"全速衝過去，搶在風暴前交貨",r:"bad",gold:-250,hull:-45,why:"氣旋風速強、移動難以預測，全速衝刺等於正面撞上風暴，船體嚴重受損，貨物也進水報銷。"},
+      {t:"停靠在三角洲低窪沙岸邊",r:"bad",gold:-150,hull:-20,why:"三角洲地勢低平，風暴潮會把海水推進岸邊，淺灘上的船容易被浪打上岸擱淺，因此耐久度與資金都受損。"}]},
+  {id:4,tag:"迎風坡暴雨",season:()=>"sum",art:()=>["rain",0],
+    scene:()=>"隔年夏季，你抵達馬拉巴爾海岸的卡利卡特。西南季風正強，連日暴雨，碼頭一片泥濘，河水暴漲淹沒了道路。",
+    opts:()=>[
+      {t:"把貨移到高處倉庫，等雨勢稍緩再裝船",r:"good",gold:-40,hull:0,why:"西高止山脈擋在海岸後方，潮濕的西南季風爬坡冷卻成雨（地形雨），迎風坡年雨量常超過 2,500 毫米。暴雨期暫存高處最安全，只花一點倉儲費。"},
+      {t:"冒雨搶裝，趕快出港",r:"bad",gold:-120,hull:-15,why:"泥濘的碼頭與暴漲的河水讓裝卸困難，貨物受潮損失，倉促出港也傷到船體。"},
+      {t:"改往內陸的德干高原採買避雨",r:"ok",gold:-100,hull:0,why:"德干高原位於西高止山脈背風側，是雨影區，雨量少，確實比較乾。但翻山運輸耗時、運費高，還要多付腳夫錢。"}]},
+  {id:5,tag:"馬拉巴爾特產",season:()=>"sum",art:()=>["market",0],
+    scene:()=>"在卡利卡特市場，你要用 NT$ 200 萬收購一批「當地特產」帶回家。馬拉巴爾海岸濕熱多雨，山坡上是熱帶雨林。",
+    opts:()=>[
+      {t:"黑胡椒",r:"good",gold:-200,hull:0,cargo:1,why:"黑胡椒喜歡高溫多雨的環境，正是馬拉巴爾海岸迎風坡的特產，在歐亞市場極為搶手。"},
+      {t:"黃麻",r:"bad",gold:-200,hull:0,why:"黃麻需要濕熱氣候與肥沃的河口沖積土，主要產在恆河下游與孟加拉，不是這裡的特產，這筆錢等於白花。"},
+      {t:"寒帶毛皮",r:"bad",gold:-200,hull:0,why:"毛皮來自寒帶動物，熱帶的印度不產，只能高價轉手，買了也賣不出好價錢。"}]},
+  {id:6,tag:"海盜來襲",season:()=>"sum",art:()=>["pirate",0],
+    scene:()=>"船隊沿馬拉巴爾海岸北上。這一帶島礁、小海灣與河口密布，傳出有海盜船出沒。天色漸暗，船長問你今晚怎麼走。",
+    opts:()=>[
+      {t:"與其他商船結伴成船團，並僱用武裝護衛",r:"good",gold:-60,hull:0,why:"曲折的海岸與小海灣便於海盜藏身突襲。結伴航行加上護衛能嚇阻海盜，花費遠低於被劫。"},
+      {t:"趁夜單船貼岸航行，趕時間",r:"bad",gold:-250,hull:-30,lose:1,why:"夜間視線差，又靠近礁灣，正是海盜最愛下手的時機。你被劫走一批貨（若有），船也被砲擊受損。"},
+      {t:"向沿岸領主買通行旗，繼續單船航行",r:"ok",gold:-120,hull:0,why:"買保護能降低風險，但價格高，也不保證所有海盜都認帳。"}]},
+  {id:7,tag:"德干乾旱",season:()=>"sum",art:()=>["drought",0],
+    scene:()=>"你想帶駝隊深入德干高原內陸找貨源。這裡位於西高止山脈的背風側（雨影區），今年又遇乾旱，井水見底，糧食與飲水價格飆漲。",
+    opts:()=>[
+      {t:"先在潮濕的沿海補足糧水，縮短內陸停留",r:"good",gold:-60,hull:0,why:"德干高原雨量少、河流季節性強，遇上乾旱更缺水。先在多雨的沿海備足補給，等於把風險留在後方。"},
+      {t:"不補給，進村再高價買水糧",r:"bad",gold:-200,hull:0,why:"乾旱年糧價暴漲，加上高原內陸補給點稀少，你被迫以數倍價錢買水糧，駝隊也有人病倒。"},
+      {t:"放棄內陸生意，原路折返",r:"ok",gold:-100,hull:0,why:"安全，但白跑一趟，損失時間與運費，也沒有進到德干的貨源。"}]},
+  {id:8,tag:"德干黑土區",season:()=>"sum",art:()=>["cotton",0],
+    scene:()=>"你回到蘇拉特。腹地是德干高原玄武岩風化成的黑土區，雨量偏少、日照足。你要用 NT$ 200 萬收購什麼？",
+    opts:()=>[
+      {t:"棉花",r:"good",gold:-200,hull:0,cargo:1,why:"德干玄武岩風化成保水佳的黑棉土，加上雨影區較乾，非常適合耐旱的棉花。順帶一提：恆河下游與孟加拉盛產稻米與黃麻，阿薩姆與大吉嶺山區產茶，各地物產都跟地形氣候有關。"},
+      {t:"大吉嶺茶葉",r:"bad",gold:-200,hull:0,why:"茶樹喜歡涼爽多雨、排水良好的山坡，產在東北部的大吉嶺與阿薩姆，蘇拉特沒有這項特產，你只能買到高價轉手貨。"},
+      {t:"溫帶小麥",r:"bad",gold:-200,hull:0,why:"小麥要在較涼的季節生長，是溫帶作物，用它當遠洋貨物利潤低，在此地也不是特色商品。"}]},
+  {id:9,tag:"市集文化",season:()=>"sum",art:()=>["culture",0],
+    scene:()=>"市集上，王公的稅官要與你談關稅，一位當地商人邀你共進午餐。你的船員想拿牛肉乾和牛皮鞋當樣品推銷。",
+    opts:()=>[
+      {t:"婉拒牛製品、改備素食，並請當地商人群體引薦洽談關稅",r:"good",gold:150,hull:0,why:"多數印度教徒視牛為神聖而不食牛肉。尊重禁忌，並透過熟悉規則的商人群體（種姓制度下各有職業分工）牽線，能順利取得關稅折扣。"},
+      {t:"推出牛肉乾打開市場",r:"bad",gold:-250,hull:0,why:"賣牛肉嚴重冒犯當地信仰，攤位被驅離、信用盡失，還被罰款。"},
+      {t:"只談價錢，不理會習俗與引薦",r:"ok",gold:-80,hull:0,why:"沒有失禮，但缺少當地人脈，王公不願讓步，只能照標準稅率繳稅，還多花了談判的人情錢。"}]},
+  {id:10,tag:"算準季風返航",season:r=>r.m,art:r=>["back",opp(r).deg],
+    scene:(r,s)=>`貨艙裝了 ${s.cargo} 批貨（每批售價約 NT$ 600 萬）。此刻吹的是${cur(r).name}，但返航要靠${opp(r).name}，要等${r.m==="sum"?"約兩個月":"約半年"}，倉儲費 NT$ 100 萬。你要怎麼做？`,
+    opts:r=>[
+      {t:"立刻頂風強行返航",calc:"force",r:"bad",hull:-40,why:`現在吹的是${cur(r).name}，與歸途方向相反。頂風航行船體受損，貨物浸水延誤，只能賣到四成的價錢。`},
+      {t:`在港口等${opp(r).name}轉向再出發`,calc:"wait",r:"good",hull:0,why:`${opp(r).why}。季風有固定的季節規律，等風轉向後順風返航，貨物完好、船也不用受罪，付的倉儲費遠比損失划算。`},
+      {t:"不返航，直接在當地低價出清",calc:"sell",r:"ok",hull:0,why:"在當地一次賣光，每批只賣得約 250 萬，沒有遠距離貿易的價差，利潤很低。"}]}
+];
+
+const POINTS = [
+  {k:"季風與航行",qs:[0,1,9],t:"夏季（6–9 月）盛行西南季風，冬季（11–2 月）盛行東北季風，成因是海陸熱力差異。商人要順著風向才能省力、保船，返航要等季風轉向。"},
+  {k:"地形、氣候與航行風險",qs:[2,3,5,6],t:"西高止山脈迎風坡多雨，背風側的德干高原是雨影區，易缺水。孟加拉灣呈漏斗形，低窪三角洲易受氣旋與風暴潮侵襲。曲折多礁的海岸易有海盜，要結伴航行。"},
+  {k:"物產分區與在地人文",qs:[4,7,8],t:"馬拉巴爾海岸產黑胡椒，德干黑土區產棉花，恆河下游與孟加拉產稻米、黃麻，阿薩姆與大吉嶺山區產茶。小麥、毛皮屬溫帶與寒帶。做生意也要尊重印度教不食牛的習俗。"}
+];
+
+function titleOf(score, reason) {
+  if (reason === "hull") return "擱淺的船長";
+  if (reason === "gold") return "破產的商人";
+  return score >= 85 ? "印度洋傳奇巨賈" : score >= 65 ? "老練的季風航海家" : score >= 40 ? "勤奮的見習商人" : "迷航的見習水手";
+}
+
+function Scene({k, deg, label}) {
+  const sky = {sail_sum:"#8da9bd",sail_win:"#f0d6a0",cyclone:"#39434f",rain:"#6c8494",market:"#f0c987",pirate:"#2a3b52",drought:"#e9b968",cotton:"#ecdcab",culture:"#f2cf92",back:"#e9985a",title:"#f0d6a0"}[k];
+  const seaK = ["sail_sum","sail_win","cyclone","rain","pirate","back","title"].includes(k);
+  const sunK = ["sail_win","market","drought","back","title","cotton","culture"].includes(k);
+  const cloudK = ["sail_sum","cyclone","rain"].includes(k);
+  const sailK = ["sail_sum","sail_win","back","title"].includes(k);
+  const wave = "M0 165q25-12 50 0" + "t50 0".repeat(15);
+  return (
+    <svg viewBox="0 0 800 200" className={"w-full rounded-lg block " + (k === "cyclone" ? "shake" : "")} style={{border:"2px solid var(--edge)"}} role="img" aria-label={label}>
+      <rect width="800" height="200" fill={sky}/>
+      {sunK && <circle cx={k==="back"?620:690} cy={k==="back"?125:48} r={k==="drought"?44:30} fill={k==="back"?"#ffd27a":"#fff3c4"} opacity=".92"/>}
+      {cloudK && <g fill={k==="cyclone"?"#1f262e":"#cfd9df"}><ellipse cx="170" cy="45" rx="95" ry="26"/><ellipse cx="300" cy="62" rx="80" ry="22"/><ellipse cx="560" cy="40" rx="110" ry="28"/><ellipse cx="700" cy="70" rx="70" ry="20"/></g>}
+      {k==="cyclone" && <g fill="none" stroke="#e8eef2" strokeOpacity=".55" strokeWidth="5"><ellipse cx="610" cy="85" rx="130" ry="42" transform="rotate(-18 610 85)"/><ellipse cx="610" cy="85" rx="85" ry="28" transform="rotate(-18 610 85)"/><ellipse cx="610" cy="85" rx="40" ry="13" transform="rotate(-18 610 85)"/></g>}
+      {k==="rain" && <g><polygon points="0,150 120,55 240,150" fill="#2f5a3d"/><polygon points="150,150 310,35 470,150" fill="#3b6e4a"/><polygon points="400,150 540,70 680,150" fill="#2f5a3d"/></g>}
+      {(k==="rain"||k==="cyclone") && <g stroke="#dbe8f0" strokeWidth="2.5" strokeOpacity=".7">{Array.from({length:26},(_,i)=><line key={i} x1={20+i*30} y1={70+(i%4)*18} x2={8+i*30} y2={100+(i%4)*18}/>)}</g>}
+      {seaK && <g><rect y="140" width="800" height="60" fill="#1d5a8a"/><path d={wave} fill="none" stroke="#7fb2d8" strokeWidth="3"/><path d={wave} transform="translate(25 22)" fill="none" stroke="#5e9ac4" strokeWidth="3"/></g>}
+      {seaK && <g transform={`translate(${k==="pirate"?130:300} 112) rotate(${k==="cyclone"?-12:0} 55 20)`}>
+        <path d="M0 22h112l-20 26h-72z" fill="#5a3b22"/><line x1="56" y1="22" x2="56" y2="-48" stroke="#3a2614" strokeWidth="4"/>
+        <polygon points="60,-44 104,16 60,16" fill="#f4ead0"/><polygon points="52,-36 14,16 52,16" fill="#eadfc0"/></g>}
+      {k==="pirate" && <g transform="translate(540 118)"><path d="M0 22h104l-18 24h-68z" fill="#1a1a1a"/><line x1="52" y1="22" x2="52" y2="-44" stroke="#111" strokeWidth="4"/><polygon points="56,-40 98,14 56,14" fill="#2b2b2b"/><polygon points="52,-44 52,-30 78,-37" fill="#b3261e"/></g>}
+      {!seaK && <rect y="150" width="800" height="50" fill={k==="cotton"?"#4e3322":k==="drought"?"#c9964f":"#b88a4e"}/>}
+      {k==="drought" && <g stroke="#7a5528" strokeWidth="3" fill="none"><path d="M40 190l30-20 25 12M200 185l40-18 30 14M420 192l35-22 30 10M600 186l30-16 40 12"/><path d="M130 150v-55M130 118l-24-26M130 106l22-24" strokeWidth="5"/></g>}
+      {k==="market" && <g><rect x="290" y="95" width="220" height="55" fill="#8b5a2b"/>{[0,1,2,3,4].map(i=><rect key={i} x={280+i*48} y="70" width="48" height="26" fill={i%2?"#f4ead0":"#b3261e"}/>)}{[0,1,2,3].map(i=><g key={i}><ellipse cx={320+i*55} cy="150" rx="22" ry="14" fill="#6b4a2a"/><circle cx={312+i*55} cy="141" r="3" fill="#222"/><circle cx={324+i*55} cy="139" r="3" fill="#222"/><circle cx={330+i*55} cy="144" r="3" fill="#222"/></g>)}</g>}
+      {k==="cotton" && <g fill="#fffaf0">{[0,1,2].map(r=>Array.from({length:18},(_,i)=><circle key={r+"-"+i} cx={30+i*43+r*14} cy={158+r*14} r="7"/>))}</g>}
+      {k==="culture" && <g><rect x="360" y="72" width="80" height="78" fill="#c98b5a"/><polygon points="350,72 450,72 400,18" fill="#b5683a"/><rect x="390" y="105" width="20" height="45" fill="#5a3320"/><line x1="400" y1="18" x2="400" y2="2" stroke="#5a3320" strokeWidth="3"/><polygon points="400,2 420,8 400,14" fill="#b3261e"/></g>}
+      {(sailK||k==="back") && <g transform="translate(70 40)" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity=".85"><g transform={`rotate(${deg})`}><path d="M-32 0h62M16 -14l16 14-16 14"/></g></g>}
+    </svg>
+  );
+}
+
+function Dash({s, m}) {
+  const mo = MON[m], hp = Math.max(0, s.hull);
+  return (
+    <div className="topbar">
+      <div className="max-w-4xl mx-auto px-4 py-2 grid grid-cols-3 gap-3 items-center">
+        <div className="flex items-center gap-2">
+          <span className="gold"><Ic n="Coins" size={26}/></span>
+          <div>
+            <div className="text-xs muted leading-tight">船隊資金</div>
+            <div className="font-bold text-lg md:text-xl leading-tight">{fmt(s.gold)}</div>
+          </div>
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="sea"><Ic n="Ship" size={26}/></span>
+            <div className="font-bold text-xl leading-tight">{hp}%</div>
+          </div>
+          <div className="h-2.5 rounded mt-1" style={{background:"var(--edge)"}}>
+            <div className="h-2.5 rounded" style={{width:hp+"%",background:hp>50?"var(--good)":"var(--bad)"}}/>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 justify-end">
+          <span className="sea"><Ic n={m==="sum"?"Sun":"Snowflake"} size={26}/></span>
+          <div className="text-right">
+            <div className="font-bold leading-tight text-base md:text-lg">{mo.se}</div>
+            <div className="text-xs muted leading-tight">{mo.name}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [role, setRole] = useState(null);
+  const [s, setS] = useState({gold:0, hull:0, cargo:0});
+  const [qi, setQi] = useState(0);
+  const [fb, setFb] = useState(null);
+  const [res, setRes] = useState([]);
+  const [score, setScore] = useState(0);
+  const [end, setEnd] = useState(null);
+  const opts = useMemo(() => role ? shuf(QS[qi].opts(role)) : [], [qi, role]);
+
+  const start = r => {
+    setRole(r); setS({gold:r.gold, hull:r.hull, cargo:0});
+    setQi(0); setFb(null); setRes([]); setScore(0); setEnd(null);
+    window.scrollTo(0, 0);
+  };
+  const reset = () => { setRole(null); setEnd(null); window.scrollTo(0, 0); };
+
+  if (!role) return <Pick start={start}/>;
+
+  const q = QS[qi], m = q.season(role), [ak, adeg] = q.art(role);
+
+  if (end) {
+    const profit = s.gold - role.gold, t = titleOf(score, end);
+    return (
+      <div>
+        <Dash s={s} m={m}/>
+        <main className="max-w-3xl mx-auto px-4 py-8">
+          <div id="cap" className="card p-6 md:p-8">
+            <div className="flex items-center gap-3 sea">
+              <Ic n="Trophy" size={34}/>
+              <h1 className="text-3xl md:text-4xl font-black">{t}</h1>
+            </div>
+            <p className="muted mt-1">
+              {role.name} {end==="done"?"航程完成":end==="hull"?"船隻沉沒，航程提前結束":"資金耗盡，航程提前結束"} （走到第 {Math.min(res.length, 10)} 關）
+            </p>
+            <div className="grid grid-cols-3 gap-3 my-5 text-center">
+              {[["得分", score+" / 100"], ["最終資金", fmt(Math.max(0, s.gold))], ["本趟損益", (profit>=0?"+":"−")+Math.abs(profit)+" 萬"]].map(([a, b]) => (
+                <div key={a} className="card p-3">
+                  <div className="text-sm muted">{a}</div>
+                  <div className="serif text-lg md:text-2xl font-black">{b}</div>
+                </div>
+              ))}
+            </div>
+            <h2 className="serif text-2xl font-bold mb-3 flex items-center gap-2">
+              <Ic n="ScrollText" size={26}/>本趟航程學到的 3 個南亞地理重點
+            </h2>
+            <ol className="space-y-3">
+              {POINTS.map((p, i) => {
+                const ok = p.qs.filter(k => res[k] === "good").length;
+                const tot = p.qs.filter(k => res[k]).length;
+                return (
+                  <li key={i} className="card p-4">
+                    <div className="font-bold">
+                      {i+1}. {p.k} 
+                      <span className={ok===tot&&tot?"good":"muted"} style={{fontSize:15}}>
+                        {tot ? `最佳選擇 ${ok}/${tot}` : "未走到此關"}
+                      </span>
+                    </div>
+                    <p className="mt-1">{p.t}</p>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+          <p className="muted text-sm mt-3">小提醒：可直接截圖上方卡片繳交作業。</p>
+          <button className="btn mt-4" onClick={reset}><Ic n="RotateCcw" size={20}/>重新挑戰不同角色</button>
+        </main>
+      </div>
+    );
+  }
+
+  const choose = o => {
+    let g = o.gold || 0, h = o.hull || 0, line = "", dc = o.cargo || 0;
+    if (o.calc) {
+      const v = s.cargo * 600;
+      if (o.calc === "wait") { g = v - 100; line = `貨物 ${s.cargo} 批 × 600 − 倉儲費 100 = ${fd(g)}`; }
+      if (o.calc === "force") { g = Math.round(v * 0.4); line = `貨物 ${s.cargo} 批 × 600 × 40% = ${fd(g)}`; }
+      if (o.calc === "sell") { g = s.cargo * 250; line = `貨物 ${s.cargo} 批 × 250 = ${fd(g)}`; }
+    }
+    if (o.lose && s.cargo > 0) { dc -= o.lose; line = "貨艙被劫走 1 批貨物。"; }
+    let bonus = null;
+    if (role.bonus.q === q.id && o.r === "good") { bonus = role.bonus; g += bonus.gold; }
+    const pts = o.r === "good" ? 10 : o.r === "ok" ? 5 : 0;
+    setS(p => ({gold: p.gold + g, hull: Math.min(100, p.hull + h), cargo: p.cargo + dc}));
+    setScore(x => x + pts);
+    setRes(r => { const n = r.slice(); n[qi] = o.r; return n; });
+    setFb({o, g, h, line, bonus, pts});
+  };
+
+  const next = () => {
+    setFb(null); window.scrollTo(0, 0);
+    if (s.hull <= 0) return setEnd("hull");
+    if (s.gold <= 0) return setEnd("gold");
+    qi >= 9 ? setEnd("done") : setQi(qi + 1);
+  };
+
+  const rc = {
+    good: ["CheckCircle2", "good", "最佳選擇"],
+    ok: ["MinusCircle", "gold", "尚可，但不理想"],
+    bad: ["XCircle", "bad", "不太妙"]
+  };
+
+  return (
+    <div>
+      <Dash s={s} m={m}/>
+      <main className="max-w-3xl mx-auto px-4 py-5">
+        <div className="flex items-center justify-between muted text-base mb-2">
+          <span>第 {qi+1} / 10 關：{q.tag}</span>
+          <span>{role.name}</span>
+        </div>
+        <Scene key={qi} k={ak} deg={adeg} label={q.tag+"場景插圖"}/>
+        <div className="card p-5 md:p-6 my-4">
+          <p className="text-xl md:text-2xl leading-relaxed serif font-semibold">{q.scene(role, s)}</p>
+        </div>
+        <div className="space-y-3">
+          {opts.map((o, i) => (
+            <button key={i} className="card opt text-lg md:text-xl" disabled={!!fb} onClick={() => choose(o)}>
+              {o.t}
+            </button>
+          ))}
+        </div>
+      </main>
+      {fb && (() => {
+        const [ic, cl, lb] = rc[fb.o.r];
+        return (
+          <div className="fixed inset-0 z-30 flex items-end md:items-center justify-center p-3" style={{background:"rgba(10,16,24,.6)"}} role="dialog" aria-modal="true" aria-label="航海日誌回饋卡">
+            <div className="card p-5 md:p-7 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+              <div className={"flex items-center gap-2 text-2xl font-black serif " + cl}>
+                <Ic n={ic} size={30}/>{lb}
+              </div>
+              <p className="muted text-sm mt-1 flex items-center gap-1">
+                <Ic n="ScrollText" size={16}/>航海日誌 你選了：{fb.o.t}
+              </p>
+              <p className="mt-3 text-lg">{fb.o.why}</p>
+              <div className="card p-3 mt-4 text-base">
+                <div>
+                  資金 <b className={fb.g>=0?"good":"bad"}>{fd(fb.g)}</b> 
+                  船隻耐久 <b className={fb.h>=0?"good":"bad"}>{fb.h>=0?"+":"−"}{Math.abs(fb.h)}%</b> 
+                  得分 +{fb.pts}
+                </div>
+                {fb.line && <div className="mt-1">{fb.line.startsWith("貨")&&!fb.line.startsWith("貨艙")?"利潤計算：":""}{fb.line}</div>}
+                {fb.o.cargo && <div className="mt-1">貨艙新增 1 批貨物。</div>}
+                {fb.bonus && <div className="mt-1 gold">角色加成 {fd(fb.bonus.gold)}：{fb.bonus.note}。</div>}
+              </div>
+              <button className="btn mt-5" onClick={next} autoFocus>繼續航行<Ic n="ArrowRight" size={20}/></button>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+function Pick({start}) {
+  return (
+    <main className="max-w-4xl mx-auto px-4 py-8">
+      <Scene k="title" deg={-45} label="季風商路標題插圖"/>
+      <div className="flex items-center gap-3 sea mt-5">
+        <Ic n="Compass" size={40}/>
+        <h1 className="text-4xl md:text-5xl font-black">季風商路</h1>
+      </div>
+      <h2 className="serif text-2xl md:text-3xl font-bold mt-1">南亞貿易大冒險</h2>
+      <p className="muted mt-3 max-w-2xl">
+        你拿著創業資金（NT$ 600～1000 萬）遠渡印度洋。10 個關卡裡有季風、氣旋、暴雨、海盜與乾旱在等你，選錯可能血本無歸。資金或船隻耐久歸零，航程就會提前結束。請先選擇你的角色。
+      </p>
+      <div className="grid md:grid-cols-3 gap-4 mt-6">
+        {ROLES.map(r => (
+          <button key={r.id} className="card opt" onClick={() => start(r)}>
+            <div className="sea mb-2"><Ic n={r.icon} size={34}/></div>
+            <h3 className="text-2xl font-black">{r.name}</h3>
+            <p className="mt-2 text-base"><b>出發地：</b>{r.from}</p>
+            <p className="text-base"><b>攜帶：</b>{r.cargo}</p>
+            <p className="text-base"><b>初始：</b>{fmt(r.gold)}、船況 {r.hull}%</p>
+            <p className="text-base muted mt-1">{r.skill}</p>
+          </button>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
